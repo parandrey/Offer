@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Аудит монетизации Telegram-канала — Персональный оффер</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .hero-gradient {
+      background: radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.11), transparent 42%),
+                  radial-gradient(circle at 8% 85%, rgba(16, 185, 129, 0.08), transparent 38%),
+                  #ffffff;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+    @keyframes revenueGlow {
+      0%, 100% {
+        text-shadow: 0 0 14px rgba(59, 130, 246, 0.55), 0 0 32px rgba(16, 185, 129, 0.35);
+        filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.35));
+      }
+      50% {
+        text-shadow: 0 0 22px rgba(96, 165, 250, 0.85), 0 0 46px rgba(52, 211, 153, 0.55);
+        filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.5));
+      }
+    }
+    .revenue-glow-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .revenue-glow-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -8px -14px;
+      border-radius: 16px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.28) 0%, rgba(16, 185, 129, 0.16) 45%, transparent 75%);
+      filter: blur(12px);
+      z-index: 0;
+      animation: revenueHalo 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes revenueHalo {
+      0%, 100% { opacity: 0.65; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .revenue-glow-text {
+      position: relative;
+      z-index: 1;
+      animation: revenueGlow 3.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+        <span id="nav-channel-name" class="font-semibold text-sm text-slate-900 truncate">Аудит канала</span>
+        <span id="nav-audit-date" class="hidden sm:inline-block text-xs text-slate-400 border-l border-slate-200 pl-2.5">12 декабря 2026</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#stats" class="hover:text-blue-600 transition-colors">Основные показатели</a>
+        <a href="#decomposition" class="hover:text-blue-600 transition-colors">Декомпозиция</a>
+        <a href="#products" class="hover:text-blue-600 transition-colors">Идеи продуктов</a>
+        <a href="#roadmap" class="hover:text-blue-600 transition-colors">План запуска</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a id="nav-cta-btn" href="#cta" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-medium hover:bg-blue-600 transition-colors">
+          <span>Обсудить запуск</span>
+          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
+
+    <!-- HERO SECTION (Optimized for First-Screen Telegram Outreach Screenshot) -->
+    <section id="hero" class="hero-gradient rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <!-- Channel Identity -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="flex items-start gap-4 sm:gap-5">
+            <img
+              id="channel-avatar"
+              src="avatar.jpg"
+              alt="Аватар канала"
+              class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-slate-200 shadow-sm shrink-0 bg-slate-100"
+            />
+            <div class="min-w-0 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="channel-niche" class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">
+                  Ниша
+                </span>
+                <span id="channel-subniche" class="text-xs text-slate-500"></span>
+              </div>
+              <h1 id="channel-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                Название канала
+              </h1>
+              <p id="channel-handle" class="text-sm font-medium text-blue-600">@handle</p>
+            </div>
+          </div>
+
+          <p id="channel-description" class="text-sm sm:text-base text-slate-600 leading-relaxed"></p>
+
+          <!-- Direct Links Row -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a id="link-channel" href="https://t.me/" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Открыть канал</span>
+            </a>
+            <a id="link-dm" href="https://t.me/" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-sm font-semibold hover:border-blue-300 hover:text-blue-700 transition-colors">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span id="link-dm-text">Личка автора</span>
+            </a>
+
+          </div>
+
+          <!-- Extra links + Current monetization insight -->
+          <div id="extra-links-wrap" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 pt-1"></div>
+        </div>
+
+        <!-- Headline Potential Monetization Card -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl bg-slate-900 text-white p-6 shadow-lg border border-slate-800 space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Потенциал первого запуска</span>
+              <span id="hero-err-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                ERR24: 23.6%
+              </span>
+            </div>
+
+            <div>
+              <div class="revenue-glow-wrap">
+                <div id="hero-revenue-main" class="revenue-glow-text text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                  от: 455 000 ₽
+                </div>
+              </div>
+              <p id="hero-revenue-range" class="text-xs sm:text-sm text-slate-300 mt-2">
+                При базовой конверсии (15% → 10%) · до 715 000 ₽ в оптим. сценарии
+              </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-800">
+              <div class="bg-slate-800/70 rounded-xl p-3">
+                <div class="text-[11px] text-slate-400">Подписчики</div>
+                <div id="hero-subs" class="text-base font-bold mt-0.5">1 977</div>
+              </div>
+              <div class="bg-slate-800/70 rounded-xl p-3">
+                <div class="text-[11px] text-slate-400">Охват / 24ч</div>
+                <div id="hero-reach" class="text-base font-bold mt-0.5">466</div>
+              </div>
+              <div class="bg-slate-800/70 rounded-xl p-3">
+                <div class="text-[11px] text-slate-400">Продаж (план)</div>
+                <div id="hero-sales" class="text-base font-bold text-emerald-400 mt-0.5">7 шт.</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: TGSTAT METRICS & REACH DYNAMICS -->
+    <section id="stats" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Основные показатели</h2>
+          <p class="text-sm text-slate-500 mt-1">Оценка качества аудитории по ключевым критериям готовности к запуску</p>
+        </div>
+        <span id="stats-benchmark-badge" class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+          Норма суточного охвата: ≥ 15%
+        </span>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+            <span>Подписчики</span>
+            <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+          </div>
+          <div id="kpi-subscribers" class="text-2xl font-extrabold text-slate-900 mt-2">1 977</div>
+          <div id="kpi-age" class="text-xs text-slate-500 mt-2">Возраст канала: 1+ год</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+            <span>Суточный охват (24ч)</span>
+            <i data-lucide="eye" class="w-4 h-4 text-blue-600"></i>
+          </div>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span id="kpi-reach" class="text-2xl font-extrabold text-slate-900">466</span>
+            <span id="kpi-err" class="text-sm font-bold text-emerald-600">23.6%</span>
+          </div>
+          <div id="kpi-err-status" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
+            Выше нормы
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+            <span>Вовлечённость (реакции)</span>
+            <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>
+          </div>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span id="kpi-er" class="text-2xl font-extrabold text-slate-900">5.6%</span>
+            <span id="kpi-reactions" class="text-xs text-slate-500">~26 / пост</span>
+          </div>
+          <div id="kpi-er-status" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
+            В норме (3–10%)
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+            <span>Комментарии и частота</span>
+            <i data-lucide="message-square" class="w-4 h-4 text-indigo-600"></i>
+          </div>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span id="kpi-comments" class="text-2xl font-extrabold text-slate-900">~7</span>
+            <span id="kpi-posts-week" class="text-xs text-slate-500">4 поста / нед.</span>
+          </div>
+          <div class="text-xs text-slate-500 mt-2">Живое общение в комментариях</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SECTION 3: DECOMPOSITION BY DAILY REACH & INTERACTIVE CALCULATOR -->
+    <section id="decomposition" class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Декомпозиция по суточному охвату</h2>
+          <p class="text-sm text-slate-500 mt-1">Прозрачная воронка: как текущие просмотры конвертируются в заявки, продажи и выручку</p>
+        </div>
+        <!-- Scenario Switcher -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/70 self-start md:self-auto" role="tablist" aria-label="Сценарии декомпозиции">
+          <button type="button" data-scenario="conservative" class="scenario-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            Консервативный
+          </button>
+          <button type="button" data-scenario="base" class="scenario-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            Базовый
+          </button>
+          <button type="button" data-scenario="optimistic" class="scenario-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            Оптимистичный
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Step Visual Funnel Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm relative">
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-400">Шаг 1 · База</div>
+          <div id="funnel-reach" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">466</div>
+          <div class="text-xs text-slate-500 mt-1">Суточный охват поста (24ч)</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm relative">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-slate-400">Шаг 2 · Заявки</span>
+            <span id="funnel-lead-rate" class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">15%</span>
+          </div>
+          <div id="funnel-leads" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">70</div>
+          <div class="text-xs text-slate-500 mt-1">Заинтересованных заявок</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm relative">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-slate-400">Шаг 3 · Продажи</span>
+            <span id="funnel-sale-rate" class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">10%</span>
+          </div>
+          <div id="funnel-sales" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">7</div>
+          <div class="text-xs text-slate-500 mt-1">Оплат с созвонов / заявок</div>
+        </div>
+
+        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-5 shadow-md">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-blue-100">Шаг 4 · Выручка</span>
+            <span id="funnel-check-pill" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-white/15 text-white">65 000 ₽</span>
+          </div>
+          <div id="funnel-revenue" class="text-2xl sm:text-3xl font-extrabold mt-2">455 000 ₽</div>
+          <div id="funnel-scenario-sub" class="text-xs text-blue-100 mt-1">Средний показатель для блога</div>
+        </div>
+      </div>
+
+      <!-- Interactive Check Simulator + Scenarios Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Симулятор среднего чека</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Посмотрите, как меняется потенциальная выручка в зависимости от формата и стоимости продукта</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="check-slider" class="text-sm font-medium text-slate-700">Средний чек продукта</label>
+              <span id="check-display" class="text-lg font-extrabold text-blue-600">65 000 ₽</span>
+            </div>
+            <input id="check-slider" type="range" min="5000" max="200000" step="5000" value="65000" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span id="check-min-label">5 000 ₽</span>
+              <span id="check-max-label">200 000 ₽</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-slate-500">Быстрый выбор формата:</div>
+            <div id="quick-check-buttons" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 leading-relaxed" id="assumptions-note"></div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Сравнение 3 сценариев монетизации</h3>
+              <p class="text-xs text-slate-500">Оценка выручки при выбранном среднем чеке и разной конверсии воронки</p>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="scenarioChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PRODUCT IDEAS FOR THIS NICHE -->
+    <section id="products" class="space-y-5">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Идеи продуктов под вашу нишу</h2>
+        <p class="text-sm text-slate-500 mt-1">Конкретные форматы, которые логично ложатся на текущий контент канала — кликните на любой, чтобы подставить чек в калькулятор</p>
+      </div>
+      <div id="product-ideas-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- SECTION 5: ROADMAP & RESPONSIBILITIES -->
+    <section id="roadmap" class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Как проходит запуск</h2>
+          <p class="text-sm text-slate-500 mt-1">Вы сохраняете привычный ритм ведения канала — вся операционка и продажи на моей стороне</p>
+        </div>
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 self-start sm:self-auto" role="tablist">
+          <button type="button" data-roadmap-tab="steps" class="roadmap-tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            5 этапов запуска
+          </button>
+          <button type="button" data-roadmap-tab="roles" class="roadmap-tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            Зоны ответственности
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Launch Steps -->
+      <div id="tab-steps" class="grid grid-cols-1 md:grid-cols-5 gap-3.5"></div>
+
+      <!-- Tab 2: Responsibilities -->
+      <div id="tab-roles" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="rounded-2xl bg-blue-50/60 border border-blue-100 p-5 space-y-3">
+          <div class="flex items-center gap-2 text-blue-900 font-bold text-base">
+            <i data-lucide="briefcase" class="w-4 h-4 text-blue-600"></i>
+            <span>Что беру на себя (продюсер / монетизатор)</span>
+          </div>
+          <ul id="resp-producer-list" class="space-y-2.5 text-sm text-slate-700"></ul>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 space-y-3">
+          <div class="flex items-center gap-2 text-slate-900 font-bold text-base">
+            <i data-lucide="pen-tool" class="w-4 h-4 text-slate-600"></i>
+            <span>Что делает автор канала</span>
+          </div>
+          <ul id="resp-author-list" class="space-y-2.5 text-sm text-slate-700"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section id="cta" class="rounded-3xl bg-slate-900 text-white p-6 sm:p-10 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <span id="cta-format-tag" class="inline-block text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full">
+          Работа за процент от продаж — без предоплат
+        </span>
+        <h2 id="cta-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Готов обсудить запуск на коротком созвоне?</h2>
+        <p id="cta-subtitle" class="text-sm sm:text-base text-slate-300 leading-relaxed"></p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 shrink-0 w-full md:w-auto">
+        <a id="cta-producer-link" href="https://t.me/" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-colors shadow-md">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span id="cta-producer-label">Написать в Telegram</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Footer with JSON Config Drawer Trigger -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 mt-4 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+    <div>
+      Персональный разбор подготовлен <span id="footer-producer" class="text-slate-600 font-medium">Андреем</span> · Данные загружаются из JSON-конфига
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" id="open-json-drawer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-300 font-medium transition-colors">
+        <i data-lucide="braces" class="w-3.5 h-3.5"></i>
+        <span>Редактор JSON</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- JSON Config Drawer (Hidden by default so screenshot & author view stay 100% clean) -->
+  <div id="json-drawer-backdrop" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs hidden"></div>
+  <aside id="json-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-3">
+      <div>
+        <h3 class="text-base font-bold text-slate-900">Конфигурация канала (channel-data.json)</h3>
+        <p class="text-xs text-slate-500">Меняйте поля JSON, импортируйте файл или скачивайте готовый конфиг под новый канал</p>
+      </div>
+      <button type="button" id="close-json-drawer" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Закрыть редактор">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2">
+      <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-400 cursor-pointer transition-colors">
+        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+        <span>Загрузить .json</span>
+        <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" />
+      </label>
+      <button type="button" id="download-json-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-400 transition-colors">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        <span>Скачать channel-data.json</span>
+      </button>
+      <button type="button" id="copy-json-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-400 transition-colors">
+        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+        <span>Копировать</span>
+      </button>
+      <button type="button" id="reset-json-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-500 hover:text-rose-600 transition-colors ml-auto">
+        <span>Сбросить</span>
+      </button>
+    </div>
+
+    <div class="flex-1 p-4 sm:p-5 overflow-hidden flex flex-col gap-2">
+      <textarea id="json-editor" spellcheck="false" class="w-full flex-1 font-mono text-xs leading-relaxed p-3.5 rounded-xl border border-slate-200 bg-slate-950 text-emerald-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+      <div id="json-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+    </div>
+
+    <div class="p-4 sm:p-5 border-t border-slate-200 flex items-center justify-between gap-3">
+      <span class="text-[11px] text-slate-400">При хостинге сайт сам подтягивает <code class="text-slate-600">./channel-data.json</code></span>
+      <button type="button" id="apply-json-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+        Применить к странице
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // Встроенный fallback-конфиг (используется в предпросмотре, если рядом нет
+    // внешнего файла ./channel-data.json). На хостинге страница автоматически
+    // загрузит ./channel-data.json (или ?data=имя-файла.json).
+    // =========================================================================
+    const DEFAULT_CHANNEL_DATA = {
+      meta: {
+        auditDate: "12 декабря 2026",
+        badgeText: "Персональный аудит монетизации",
+        offerFormat: "Работа за процент от продаж — без предоплат",
+        producerName: "Андрей",
+        producerHandle: "@ParAndre",
+        producerUrl: "https://t.me/ParAndre",
+        ctaTitle: "Готов обсудить запуск на коротком созвоне?",
+        ctaSubtitle: "Начнём с простого шага без рисков: запустим короткую анкету анализа аудитории, чтобы увидеть реальный спрос и точный чек продукта."
+      },
+      channel: {
+        name: "гранж нот дед",
+        handle: "@safronovdesign",
+        avatarUrl: "avatar.jpg",
+        channelUrl: "https://t.me/safronovdesign",
+        dmUrl: "https://t.me/safronovdsgn",
+        dmHandle: "@safronovdsgn",
+        niche: "Дизайн и арт-дирекшн",
+        subNiche: "Бизнес дизайн-студии и личный опыт",
+        description: "Авторские заметки, накопленный опыт и лонгриды о бизнесе и дизайне. Арт-директор и фаундер дизайн-студии «Сигна».",
+        extraLinks: [
+          { label: "Дизайн-студия «Сигна»", url: "https://t.me/signature_studio" },
+          { label: "Сайт проекта", url: "https://grungenotdead.ru" }
+        ]
+      },
+      tgstat: {
+        subscribers: 1977,
+        dailyReach: 466,
+        avgReactions: 26,
+        avgComments: 7,
+        postsPerWeek: 4,
+        channelAge: "1+ год"
+      },
+      decomposition: {
+        defaultScenario: "base",
+        averageCheck: 65000,
+        minCheck: 5000,
+        maxCheck: 200000,
+        checkStep: 5000,
+        assumptionsNote: "Модель расчёта строится от суточного охвата поста (24ч): 10–20% активных читателей оставляют заявку на продукт, 7–12% заявок конвертируются в оплату. Так как навык напрямую влияет на заработок и рост чека в дизайне, продукт легко окупается.",
+        scenarios: {
+          conservative: {
+            label: "Консервативный",
+            subtitle: "Осторожный старт / много тем",
+            reachToLeadPct: 10,
+            leadToSalePct: 7
+          },
+          base: {
+            label: "Базовый",
+            subtitle: "Средний показатель для авторского блога",
+            reachToLeadPct: 15,
+            leadToSalePct: 10
+          },
+          optimistic: {
+            label: "Оптимистичный",
+            subtitle: "Высокая вовлечённость, первый запуск",
+            reachToLeadPct: 20,
+            leadToSalePct: 12
+          }
+        }
+      },
+      productIdeas: [
+        {
+          format: "Групповое наставничество",
+          title: "От дизайнера к арт-директору и фаундеру студии",
+          price: 65000,
+          duration: "6 недель",
+          summary: "Пошаговая программа по выходу из операционки фриланса: как выстроить процессы, нанять первых дизайнеров и поднять средний чек студии.",
+          whyItFits: "Высокая окупаемость навыка позволяет ставить комфортный средний чек от 50–80 тыс. ₽ с высоким спросом среди вашей текущей базы."
+        },
+        {
+          format: "Онлайн-интенсив",
+          title: "Арт-дирекшн и презентация дизайн-концепций клиенту",
+          price: 25000,
+          duration: "3 недели",
+          summary: "Практический разбор реальных проектов, защита решений перед заказчиком без бесконечных правок и упаковка портфолио.",
+          whyItFits: "Отличный формат для первого запуска: быстрая сборка программы на основе ваших лонгридов и разборов."
+        },
+        {
+          format: "VIP-менторство",
+          title: "Личный разбор и трекинг дизайн-студии (до 5 мест)",
+          price: 150000,
+          duration: "2 месяца",
+          summary: "Персональная работа над позиционированием, продажами и управлением командой с еженедельными созвонами 1-на-1.",
+          whyItFits: "Даже 3–4 продажи закрывают кассу 450–600 тыс. ₽ без сложной технической платформы и большой команды."
+        },
+        {
+          format: "Массовый продукт",
+          title: "Закрытая база шаблонов, договоров и чек-листов студии",
+          price: 5000,
+          duration: "Доступ навсегда",
+          summary: "Готовые рабочие материалы дизайн-студии: бриф, смета, структура презентации и гайд по онбордингу клиента.",
+          whyItFits: "Лёгкий вход для холодной части аудитории и прогрев к более дорогому флагманскому обучению."
+        }
+      ],
+      launchSteps: [
+        {
+          step: "01",
+          title: "Анкета анализа ЦА и кастдев",
+          duration: "3–5 дней",
+          description: "Запускаем короткую анкету в канале (с бонусом за заполнение) и проводим 5–10 интервью. Точно узнаём боли, доход и готовность платить."
+        },
+        {
+          step: "02",
+          title: "Мягкий прогрев в контенте",
+          duration: "2–4 недели",
+          description: "Органично встраиваем в ваш привычный стиль постов раскрытие экспертности, кейсы и разбор болей аудитории без навязчивых продаж."
+        },
+        {
+          step: "03",
+          title: "Сбор заявок в рабочий аккаунт",
+          duration: "3–7 дней",
+          description: "Открываем предзапись, оперативно отвечаем на все обращения за 5–15 минут и квалифицируем кандидатов на созвон."
+        },
+        {
+          step: "04",
+          title: "Диагностики и продажи",
+          duration: "5–7 дней",
+          description: "Проводим продающие созвоны, закрываем возражения и параллельно публикуем ответы на частые вопросы в канале."
+        },
+        {
+          step: "05",
+          title: "Дожимающий эфир",
+          duration: "1 день",
+          description: "Финальный разбор ситуаций подписчиков и бонусы за быстрое решение — стабильно добавляет +10–30% к итоговой выручке."
+        }
+      ],
+      responsibilities: {
+        producer: [
+          "Стратегия запуска, декомпозиция и календарь активностей",
+          "Анкета ЦА, проведение кастдевов и карта смыслов",
+          "Контент-план прогрева и черновики маркетинговых постов",
+          "Упаковка оффера, тарифов и презентации продукта",
+          "Приём заявок, скрипты, продающие звонки и аналитика",
+          "Оферта, приём платежей и организационная поддержка"
+        ],
+        author: [
+          "Ведение привычного контента и публикация прогрева",
+          "Адаптация текстов под свой живой стиль общения",
+          "Формирование экспертной программы обучения",
+          "Запись уроков и проведение ключевых эфиров",
+          "Участие в чате учеников и обратная связь по профилю"
+        ]
+      }
+    };
+
+    const state = {
+      config: structuredClone(DEFAULT_CHANNEL_DATA),
+      scenarioKey: DEFAULT_CHANNEL_DATA.decomposition.defaultScenario || 'base',
+      averageCheck: DEFAULT_CHANNEL_DATA.decomposition.averageCheck || 65000,
+      roadmapTab: 'steps',
+      scenarioChart: null
+    };
+
+    const fmtNum = (n) => new Intl.NumberFormat('ru-RU').format(Math.round(Number(n) || 0));
+    const fmtRub = (n) => `${fmtNum(n)} ₽`;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function calcScenario(dailyReach, scenario, check) {
+      const reach = Math.max(0, Number(dailyReach) || 0);
+      const leadPct = Math.max(0, Number(scenario.reachToLeadPct) || 0);
+      const salePct = Math.max(0, Number(scenario.leadToSalePct) || 0);
+      const leads = Math.round(reach * (leadPct / 100));
+      const sales = Math.max(leads > 0 ? 1 : 0, Math.round(leads * (salePct / 100)));
+      const revenue = sales * Math.max(0, Number(check) || 0);
+      return { reach, leadPct, salePct, leads, sales, revenue };
+    }
+
+    function renderAll() {
+      const cfg = state.config;
+      const ch = cfg.channel || {};
+      const tg = cfg.tgstat || {};
+      const dec = cfg.decomposition || {};
+      const meta = cfg.meta || {};
+
+      // Document title & nav
+      document.title = `${ch.name || 'Канал'} — Аудит монетизации`;
+      document.getElementById('nav-channel-name').textContent = ch.name || 'Аудит канала';
+      document.getElementById('nav-audit-date').textContent = meta.auditDate || '';
+
+      // Hero section
+      const avatarEl = document.getElementById('channel-avatar');
+      avatarEl.src = ch.avatarUrl || DEFAULT_CHANNEL_DATA.channel.avatarUrl;
+      avatarEl.alt = ch.name || 'Аватар канала';
+
+      document.getElementById('channel-niche').textContent = ch.niche || 'Ниша';
+      document.getElementById('channel-subniche').textContent = ch.subNiche || '';
+      document.getElementById('channel-name').textContent = ch.name || 'Название канала';
+      document.getElementById('channel-handle').textContent = ch.handle || '';
+      document.getElementById('channel-description').textContent = ch.description || '';
+
+      const linkChannel = document.getElementById('link-channel');
+      linkChannel.href = ch.channelUrl || 'https://t.me/';
+
+      const linkDm = document.getElementById('link-dm');
+      linkDm.href = ch.dmUrl || ch.channelUrl || 'https://t.me/';
+      document.getElementById('link-dm-text').textContent = ch.dmHandle ? `Личка ${ch.dmHandle}` : 'Личка автора';
+
+
+      // Extra links
+      const extraWrap = document.getElementById('extra-links-wrap');
+      extraWrap.innerHTML = '';
+      (ch.extraLinks || []).forEach((item) => {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'inline-flex items-center gap-1 text-slate-500 hover:text-blue-600 transition-colors underline decoration-slate-300 underline-offset-4';
+        a.textContent = item.label;
+        extraWrap.appendChild(a);
+      });
+
+      // TGStat calculations (from Obsidian notes)
+      const subs = Math.max(1, Number(tg.subscribers) || 1);
+      const reach = Math.max(0, Number(tg.dailyReach) || 0);
+      const reactions = Math.max(0, Number(tg.avgReactions) || 0);
+      const err24 = (reach / subs) * 100;
+      const errNorm = subs < 5000 ? 15 : 10;
+      const erPct = reach > 0 ? (reactions / reach) * 100 : 0;
+
+      document.getElementById('hero-subs').textContent = fmtNum(subs);
+      document.getElementById('hero-reach').textContent = fmtNum(reach);
+      document.getElementById('hero-err-pill').textContent = `ERR24: ${err24.toFixed(1)}%`;
+
+      // Stats KPI cards
+      document.getElementById('stats-benchmark-badge').textContent = `Норма суточного охвата (${subs < 5000 ? 'до 5к' : 'от 5к'}): ≥ ${errNorm}%`;
+      document.getElementById('kpi-subscribers').textContent = fmtNum(subs);
+      document.getElementById('kpi-age').textContent = `Возраст канала: ${tg.channelAge || '1+ год'}`;
+      document.getElementById('kpi-reach').textContent = fmtNum(reach);
+      document.getElementById('kpi-err').textContent = `${err24.toFixed(1)}%`;
+
+      const errStatus = document.getElementById('kpi-err-status');
+      if (err24 >= errNorm) {
+        errStatus.textContent = `Выше нормы (≥ ${errNorm}%)`;
+        errStatus.className = 'mt-2 inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700';
+      } else {
+        errStatus.textContent = `Ниже нормы (${errNorm}%)`;
+        errStatus.className = 'mt-2 inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700';
+      }
+
+      document.getElementById('kpi-er').textContent = `${erPct.toFixed(1)}%`;
+      document.getElementById('kpi-reactions').textContent = `~${fmtNum(reactions)} / пост`;
+      const erStatus = document.getElementById('kpi-er-status');
+      if (erPct >= 3) {
+        erStatus.textContent = erPct <= 10 ? 'В норме (3–10%)' : 'Высокая (> 10%)';
+        erStatus.className = 'mt-2 inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700';
+      } else {
+        erStatus.textContent = 'Ниже нормы (3–10%)';
+        erStatus.className = 'mt-2 inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700';
+      }
+
+      document.getElementById('kpi-comments').textContent = `~${fmtNum(tg.avgComments || 0)}`;
+      document.getElementById('kpi-posts-week').textContent = `${tg.postsPerWeek || 0} поста / нед.`;
+
+      // Slider bounds
+      const slider = document.getElementById('check-slider');
+      slider.min = dec.minCheck || 5000;
+      slider.max = dec.maxCheck || 200000;
+      slider.step = dec.checkStep || 5000;
+      slider.value = state.averageCheck;
+      document.getElementById('check-min-label').textContent = fmtRub(slider.min);
+      document.getElementById('check-max-label').textContent = fmtRub(slider.max);
+      document.getElementById('assumptions-note').textContent = dec.assumptionsNote || '';
+
+      // Quick check buttons from product ideas
+      const quickWrap = document.getElementById('quick-check-buttons');
+      quickWrap.innerHTML = '';
+      (cfg.productIdeas || []).forEach((idea) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = Number(state.averageCheck) === Number(idea.price);
+        btn.className = isActive
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition-colors'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors';
+        btn.textContent = `${idea.format} · ${fmtRub(idea.price)}`;
+        btn.addEventListener('click', () => {
+          state.averageCheck = Number(idea.price);
+          renderDecomposition();
+          renderQuickButtonsHighlight();
+        });
+        quickWrap.appendChild(btn);
+      });
+
+      // Product Ideas Grid
+      const grid = document.getElementById('product-ideas-grid');
+      grid.innerHTML = '';
+      (cfg.productIdeas || []).forEach((idea) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm hover:border-blue-300 hover:shadow-md transition-all flex flex-col justify-between gap-4';
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold">${idea.format}</span>
+              <span class="text-xs font-medium text-slate-400">${idea.duration || ''}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${idea.title}</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">${idea.summary}</p>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 leading-relaxed">
+              <span class="font-semibold text-slate-800">Почему подойдёт:</span> ${idea.whyItFits}
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] text-slate-400">Ориентир чека</div>
+              <div class="text-lg font-extrabold text-slate-900">${fmtRub(idea.price)}</div>
+            </div>
+            <button type="button" class="apply-idea-price px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold transition-colors">
+              Подставить в расчёт
+            </button>
+          </div>
+        `;
+        card.querySelector('.apply-idea-price').addEventListener('click', () => {
+          state.averageCheck = Number(idea.price);
+          renderDecomposition();
+          renderQuickButtonsHighlight();
+          document.getElementById('decomposition').scrollIntoView({ behavior: 'smooth' });
+          showToast(`Чек ${fmtRub(idea.price)} подставлен в декомпозицию`);
+        });
+        grid.appendChild(card);
+      });
+
+      // Launch steps
+      const stepsWrap = document.getElementById('tab-steps');
+      stepsWrap.innerHTML = '';
+      (cfg.launchSteps || []).forEach((s) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between gap-3';
+        div.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">${s.step}</span>
+              <span class="text-[11px] font-medium text-slate-400">${s.duration}</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 leading-snug">${s.title}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">${s.description}</p>
+          </div>
+        `;
+        stepsWrap.appendChild(div);
+      });
+
+      // Responsibilities
+      const prodList = document.getElementById('resp-producer-list');
+      prodList.innerHTML = '';
+      ((cfg.responsibilities && cfg.responsibilities.producer) || []).forEach((item) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-2.5';
+        li.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-600 mt-2 shrink-0"></span><span>${item}</span>`;
+        prodList.appendChild(li);
+      });
+
+      const authList = document.getElementById('resp-author-list');
+      authList.innerHTML = '';
+      ((cfg.responsibilities && cfg.responsibilities.author) || []).forEach((item) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-2.5';
+        li.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-500 mt-2 shrink-0"></span><span>${item}</span>`;
+        authList.appendChild(li);
+      });
+
+      // CTA & Footer
+      document.getElementById('cta-format-tag').textContent = meta.offerFormat || '';
+      document.getElementById('cta-title').textContent = meta.ctaTitle || '';
+      document.getElementById('cta-subtitle').textContent = meta.ctaSubtitle || '';
+      const ctaLink = document.getElementById('cta-producer-link');
+      ctaLink.href = meta.producerUrl || 'https://t.me/';
+      document.getElementById('cta-producer-label').textContent = meta.producerHandle
+        ? `Написать ${meta.producerHandle}`
+        : 'Написать в Telegram';
+      document.getElementById('footer-producer').textContent = meta.producerName || 'продюсером';
+
+      renderDecomposition();
+      renderRoadmapTab();
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderQuickButtonsHighlight() {
+      const btns = document.querySelectorAll('#quick-check-buttons button');
+      const ideas = state.config.productIdeas || [];
+      btns.forEach((btn, idx) => {
+        const isActive = ideas[idx] && Number(state.averageCheck) === Number(ideas[idx].price);
+        btn.className = isActive
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition-colors'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors';
+      });
+    }
+
+    function renderDecomposition() {
+      const cfg = state.config;
+      const reach = Number(cfg.tgstat && cfg.tgstat.dailyReach) || 0;
+      const scenarios = (cfg.decomposition && cfg.decomposition.scenarios) || DEFAULT_CHANNEL_DATA.decomposition.scenarios;
+      const activeScenario = scenarios[state.scenarioKey] || scenarios.base;
+
+      const consRes = calcScenario(reach, scenarios.conservative, state.averageCheck);
+      const baseRes = calcScenario(reach, scenarios.base, state.averageCheck);
+      const optRes = calcScenario(reach, scenarios.optimistic, state.averageCheck);
+      const curRes = calcScenario(reach, activeScenario, state.averageCheck);
+
+      // Update Hero revenue card dynamically (базовая конверсия: "от: *РУБЛЕЙ*")
+      document.getElementById('hero-revenue-main').textContent = `от: ${fmtRub(baseRes.revenue)}`;
+      document.getElementById('hero-revenue-range').textContent = `При базовой конверсии (${baseRes.leadPct}% → ${baseRes.salePct}%) · до ${fmtRub(optRes.revenue)} в оптим. сценарии`;
+      document.getElementById('hero-sales').textContent = `${fmtNum(baseRes.sales)} шт.`;
+
+      // Update Funnel Cards
+      document.getElementById('funnel-reach').textContent = fmtNum(curRes.reach);
+      document.getElementById('funnel-lead-rate').textContent = `${curRes.leadPct}%`;
+      document.getElementById('funnel-leads').textContent = fmtNum(curRes.leads);
+      document.getElementById('funnel-sale-rate').textContent = `${curRes.salePct}%`;
+      document.getElementById('funnel-sales').textContent = fmtNum(curRes.sales);
+      document.getElementById('funnel-check-pill').textContent = fmtRub(state.averageCheck);
+      document.getElementById('funnel-revenue').textContent = fmtRub(curRes.revenue);
+      document.getElementById('funnel-scenario-sub').textContent = activeScenario.subtitle || '';
+
+      // Slider readout
+      document.getElementById('check-slider').value = state.averageCheck;
+      document.getElementById('check-display').textContent = fmtRub(state.averageCheck);
+
+      // Scenario button active styling
+      document.querySelectorAll('.scenario-btn').forEach((btn) => {
+        const key = btn.getAttribute('data-scenario');
+        if (key === state.scenarioKey) {
+          btn.className = 'scenario-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-xs transition-all';
+        } else {
+          btn.className = 'scenario-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+
+      renderScenarioChart([consRes, baseRes, optRes], scenarios);
+    }
+
+    function renderScenarioChart(results, scenarios) {
+      const ctx = document.getElementById('scenarioChart');
+      if (!ctx || !window.Chart) return;
+      if (state.scenarioChart) state.scenarioChart.destroy();
+
+      const labels = [
+        `${scenarios.conservative.label} (${scenarios.conservative.reachToLeadPct}% → ${scenarios.conservative.leadToSalePct}%)`,
+        `${scenarios.base.label} (${scenarios.base.reachToLeadPct}% → ${scenarios.base.leadToSalePct}%)`,
+        `${scenarios.optimistic.label} (${scenarios.optimistic.reachToLeadPct}% → ${scenarios.optimistic.leadToSalePct}%)`
+      ];
+      const data = results.map((r) => r.revenue);
+      const colors = ['#94a3b8', '#2563eb', '#10b981'];
+
+      state.scenarioChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Потенциальная выручка (₽)',
+              data,
+              backgroundColor: colors,
+              borderRadius: 10,
+              maxBarThickness: 56
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (c) => `Выручка: ${fmtRub(c.raw)} (${results[c.dataIndex].sales} продаж)`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#475569', font: { size: 11, weight: '600' } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                color: '#64748b',
+                font: { size: 11 },
+                callback: (v) => v >= 1000000 ? `${(v / 1000000).toFixed(1)} млн ₽` : `${Math.round(v / 1000)}к ₽`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderRoadmapTab() {
+      const stepsEl = document.getElementById('tab-steps');
+      const rolesEl = document.getElementById('tab-roles');
+      if (state.roadmapTab === 'steps') {
+        stepsEl.classList.remove('hidden');
+        rolesEl.classList.add('hidden');
+      } else {
+        stepsEl.classList.add('hidden');
+        rolesEl.classList.remove('hidden');
+      }
+      document.querySelectorAll('.roadmap-tab-btn').forEach((btn) => {
+        const t = btn.getAttribute('data-roadmap-tab');
+        btn.className = t === state.roadmapTab
+          ? 'roadmap-tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-xs transition-all'
+          : 'roadmap-tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+      });
+    }
+
+    // Drawer controls
+    function openDrawer() {
+      document.getElementById('json-editor').value = JSON.stringify(state.config, null, 2);
+      document.getElementById('json-error').classList.add('hidden');
+      document.getElementById('json-drawer-backdrop').classList.remove('hidden');
+      document.getElementById('json-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('json-drawer-backdrop').classList.add('hidden');
+      document.getElementById('json-drawer').classList.add('translate-x-full');
+    }
+
+    function applyJsonText(text) {
+      const errEl = document.getElementById('json-error');
+      try {
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object' || !parsed.channel || !parsed.tgstat) {
+          throw new Error('JSON должен содержать разделы "channel" и "tgstat".');
+        }
+        state.config = parsed;
+        state.scenarioKey = (parsed.decomposition && parsed.decomposition.defaultScenario) || 'base';
+        state.averageCheck = (parsed.decomposition && parsed.decomposition.averageCheck) || 50000;
+        errEl.classList.add('hidden');
+        renderAll();
+        closeDrawer();
+        showToast('Данные из JSON применены');
+      } catch (err) {
+        errEl.textContent = `Ошибка JSON: ${err.message}`;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('JSON скопирован в буфер')).catch(() => {
+          legacyCopy(text);
+        });
+      } else {
+        legacyCopy(text);
+      }
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSON скопирован в буфер');
+      } catch (_) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function initEvents() {
+      document.querySelectorAll('.scenario-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.scenarioKey = btn.getAttribute('data-scenario');
+          renderDecomposition();
+        });
+      });
+
+      document.getElementById('check-slider').addEventListener('input', (e) => {
+        state.averageCheck = Number(e.target.value) || 5000;
+        renderDecomposition();
+        renderQuickButtonsHighlight();
+      });
+
+      document.querySelectorAll('.roadmap-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.roadmapTab = btn.getAttribute('data-roadmap-tab');
+          renderRoadmapTab();
+        });
+      });
+
+      document.getElementById('open-json-drawer').addEventListener('click', openDrawer);
+      document.getElementById('close-json-drawer').addEventListener('click', closeDrawer);
+      document.getElementById('json-drawer-backdrop').addEventListener('click', closeDrawer);
+
+      document.getElementById('apply-json-btn').addEventListener('click', () => {
+        applyJsonText(document.getElementById('json-editor').value);
+      });
+
+      document.getElementById('copy-json-btn').addEventListener('click', () => {
+        copyTextFallback(document.getElementById('json-editor').value);
+      });
+
+      document.getElementById('download-json-btn').addEventListener('click', () => {
+        const content = document.getElementById('json-editor').value || JSON.stringify(state.config, null, 2);
+        const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'channel-data.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Файл channel-data.json скачан');
+      });
+
+      document.getElementById('json-file-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '');
+          document.getElementById('json-editor').value = text;
+          applyJsonText(text);
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      });
+
+      document.getElementById('reset-json-btn').addEventListener('click', () => {
+        state.config = structuredClone(DEFAULT_CHANNEL_DATA);
+        state.scenarioKey = DEFAULT_CHANNEL_DATA.decomposition.defaultScenario;
+        state.averageCheck = DEFAULT_CHANNEL_DATA.decomposition.averageCheck;
+        document.getElementById('json-editor').value = JSON.stringify(state.config, null, 2);
+        document.getElementById('json-error').classList.add('hidden');
+        renderAll();
+        showToast('Восстановлен исходный пример');
+      });
+    }
+
+    async function loadExternalJsonIfAvailable() {
+      // На хостинге (GitHub Pages / RU-хостинг) подхватываем внешний channel-data.json
+      // или файл из параметра ?data=my-channel.json
+      try {
+        if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
+        const params = new URLSearchParams(window.location.search);
+        const dataFile = params.get('data') || 'channel-data.json';
+        if (!/^[a-zA-Z0-9._/-]+\.json$/.test(dataFile)) return;
+        const res = await fetch(dataFile, { cache: 'no-store' });
+        if (!res.ok) return;
+        const parsed = await res.json();
+        if (parsed && parsed.channel && parsed.tgstat) {
+          state.config = parsed;
+          state.scenarioKey = (parsed.decomposition && parsed.decomposition.defaultScenario) || 'base';
+          state.averageCheck = (parsed.decomposition && parsed.decomposition.averageCheck) || 50000;
+        }
+      } catch (_) {
+        // Fallback: используем встроенный DEFAULT_CHANNEL_DATA
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initEvents();
+      await loadExternalJsonIfAvailable();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
